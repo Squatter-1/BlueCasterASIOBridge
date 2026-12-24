@@ -3566,7 +3566,9 @@ fn session(inner: &Arc<Inner>, req: StreamRequest, again: &std::cell::Cell<bool>
             };
             let new_format = source_format(&opened, format.sample_rate);
             let new_mask = source_mask(&opened);
-            if source_changed((input_format, input_mask), (new_format, new_mask)) {
+            let bypass_changed = matches!(current_source, SourceRequest::AsioBridge)
+                != matches!(next, SourceRequest::AsioBridge);
+            if source_changed((input_format, input_mask), (new_format, new_mask)) || bypass_changed {
                 tracing::debug!(
                     "audio source: format {input_format:?} (mask 0x{input_mask:x}) -> {new_format:?} (mask 0x{new_mask:x}), starting the pipeline anew"
                 );
@@ -3582,7 +3584,7 @@ fn session(inner: &Arc<Inner>, req: StreamRequest, again: &std::cell::Cell<bool>
                     channels,
                     &input,
                     &*host,
-                    matches!(current_source, SourceRequest::AsioBridge),
+                    matches!(next, SourceRequest::AsioBridge),
                 );
                 if let Err(m) = renewed {
                     inner.notify(StreamState::Error, m);
