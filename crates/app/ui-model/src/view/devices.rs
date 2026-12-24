@@ -288,6 +288,7 @@ pub fn capture_value(p: &Profile) -> String {
         "app" => format!("app:{}", p.app_exe.to_lowercase()),
         "bluetooth" => "bluetooth".into(),
         "pc_link" => "pc_link".into(),
+        "asio_bridge" => "asio_bridge".into(),
         _ => "loopback".into(),
     }
 }
@@ -371,6 +372,8 @@ pub fn with_capture(p: &Profile, value: &str, devices: &[AudioDevice], apps: &[A
         out.capture_mode = "bluetooth".into();
     } else if value == "pc_link" {
         out.capture_mode = "pc_link".into();
+    } else if value == "asio_bridge" {
+        out.capture_mode = "asio_bridge".into();
     } else if let Some(exe) = value.strip_prefix("app:") {
         out.capture_mode = "app".into();
         if p.app_exe.to_lowercase() != exe {
@@ -481,6 +484,7 @@ pub fn device_sources(p: &Profile, lists: AudioLists<'_>, all: bool, mic_id: &st
         },
     );
     let mut out = vec![loopback];
+    out.push(ListOption::new("asio_bridge", "ASIO Bridge (Bit-Transparent)"));
     out.extend(outputs);
     out.extend(virtual_devices);
     out.extend(apps);
@@ -505,6 +509,7 @@ pub fn capture_hint(mode: &str) -> String {
         "app" => format!("{}\n{}", t("capture.hint_app"), t("capture.app_hint")),
         "bluetooth" => t("capture.hint_bluetooth"),
         "pc_link" => t("capture.hint_pc_link"),
+        "asio_bridge" => "Direct ASIO ring-buffer bypass (EQ, mixer and volume DSP disabled).".into(),
         _ => t("capture.hint_loopback"),
     }
 }

@@ -381,6 +381,7 @@ pub fn source_text(src: &SourceInfo, profile: Option<&Profile>) -> SourceText {
         "bluetooth" => plain(SourceIcon::Bluetooth, t("capture.bluetooth")),
         // What other PCs send over the PC audio link (developer mode)
         "pc_link" => plain(SourceIcon::DesktopSpeaker, t("capture.pc_link")),
+        "asio_bridge" => plain(SourceIcon::DesktopSpeaker, "ASIO Bridge".into()),
         "app" => {
             let known = profile
                 .filter(|p| !p.app_exe.is_empty() && p.app_exe.to_lowercase() == src.name.to_lowercase())
