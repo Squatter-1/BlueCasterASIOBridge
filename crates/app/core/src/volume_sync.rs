@@ -123,7 +123,8 @@ impl EndpointChoice {
                 SourceRequest::TestTone
                 | SourceRequest::InputDevice { .. }
                 | SourceRequest::Received
-                | SourceRequest::PcLink,
+                | SourceRequest::PcLink
+                | SourceRequest::AsioBridge,
             ) => None,
             (VolumeSync::Device(id), _) if !id.is_empty() => Some(EndpointChoice::Device(id.clone())),
             (VolumeSync::Auto, SourceRequest::VirtualDevice { id, .. } | SourceRequest::OutputDevice { id, .. })

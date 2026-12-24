@@ -202,6 +202,7 @@ impl StreamRequest {
                     | SourceRequest::InputDevice { .. }
                     | SourceRequest::Received
                     | SourceRequest::PcLink
+                    | SourceRequest::AsioBridge
             )
     }
 }

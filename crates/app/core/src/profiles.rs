@@ -722,6 +722,7 @@ impl Profile {
             // What the PC audio link receives (developer mode, its role
             // "receive"; System Loopback without it)
             "pc_link" => SourceRequest::PcLink,
+            "asio_bridge" => SourceRequest::AsioBridge,
             // "loopback", "output" without a device (none chosen: the
             // default output), and v1's legacy "apo"
             _ => SourceRequest::SystemLoopback,

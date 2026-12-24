@@ -53,7 +53,7 @@ pub(crate) fn set_live(on: bool) {
 /// the test tone, recording devices and the received audio have none
 pub fn endpoint_for(source: &SourceRequest) -> Option<EndpointChoice> {
     match source {
-        SourceRequest::InputDevice { .. } | SourceRequest::Received | SourceRequest::PcLink => None,
+        SourceRequest::InputDevice { .. } | SourceRequest::Received | SourceRequest::PcLink | SourceRequest::AsioBridge => None,
         _ => EndpointChoice::for_stream(&VolumeSync::Auto, source),
     }
 }
