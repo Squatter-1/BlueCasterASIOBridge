@@ -31,6 +31,7 @@ mod gaps;
 mod loopback;
 pub mod path;
 pub mod received;
+pub mod asio_bridge;
 mod remote;
 pub mod request;
 mod silence;
@@ -98,6 +99,8 @@ pub enum Source {
     /// one sends ([`received::Origin::PcLink`]), delivered as
     /// [`Source::Received`]. Always opened in this process.
     PcLink,
+    /// ASIO Bridge (bit-transparent ring buffer from Shared Memory)
+    AsioBridge,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -144,6 +147,10 @@ pub trait Sink: Send + 'static {
     /// device position tells (None: not known).
     fn discontinuity(&mut self, lost_frames: Option<u64>) {
         let _ = lost_frames;
+    }
+    /// Packets currently waiting in the downstream media sink queue.
+    fn queue_depth(&self) -> u32 {
+        0
     }
 }
 
@@ -214,6 +221,7 @@ enum Backend {
     Remote(Box<dyn AgentChannel>),
     /// Bluetooth receive, or the PC audio link
     Received(received::Origin),
+    AsioBridge(asio_bridge::Opened),
 }
 
 /// An opened source, not started yet: the format is known, nothing is
@@ -231,7 +239,7 @@ pub struct Capture {
 /// through the agent (`generated_in_agent`, [`generate_in_agent`]).
 fn opens_here(source: &Source, generated_in_agent: bool) -> bool {
     match source {
-        Source::Received | Source::PcLink => true,
+        Source::Received | Source::PcLink | Source::AsioBridge => true,
         Source::TestTone | Source::Signal { .. } => !generated_in_agent,
         _ => false,
     }
@@ -297,6 +305,12 @@ impl Capture {
                 };
                 (received::format(rate), STEREO_MASK, Backend::Received(origin))
             }
+            Source::AsioBridge => {
+                let rate = options.preferred_rate.filter(|&r| r >= 8000).unwrap_or(DEFAULT_RATE);
+                let o = asio_bridge::Opened::open(rate)?;
+                let mask = if o.format.channels == 1 { 0x4 } else { 0x3 };
+                (o.format, mask, Backend::AsioBridge(o))
+            }
         };
         Ok(Capture { format, channel_mask, backend: Some(backend) })
     }
@@ -354,6 +368,18 @@ impl Capture {
                     .spawn(move || {
                         let _guard = PanicGuard(thread_shared.clone());
                         received::run(origin, rate, sink, thread_shared)
+                    })
+                    .map_err(|e| CaptureError::Thread(e.to_string()))?;
+                (thread, shared)
+            }
+            Backend::AsioBridge(o) => {
+                let shared = Arc::new(Shared::default());
+                let thread_shared = shared.clone();
+                let thread = thread::Builder::new()
+                    .name("asio-bridge".into())
+                    .spawn(move || {
+                        let _guard = PanicGuard(thread_shared.clone());
+                        o.run(sink, thread_shared)
                     })
                     .map_err(|e| CaptureError::Thread(e.to_string()))?;
                 (thread, shared)
