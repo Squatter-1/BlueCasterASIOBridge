@@ -204,6 +204,10 @@ impl CaptureInput {
     pub fn frame_bytes(&self) -> usize {
         self.frame_bytes
     }
+
+    pub fn queue_depth(&self) -> u32 {
+        self.stats.queue_depth.load(Ordering::Relaxed)
+    }
 }
 
 struct Control {

@@ -47,6 +47,7 @@ fn capture_source(source: &SourceRequest, host: &dyn PathHost) -> Result<Source,
         SourceRequest::InputDevice { id, .. } if !id.is_empty() => Ok(Source::CaptureDevice { id: id.clone() }),
         SourceRequest::InputDevice { .. } => Err("no recording device selected".into()),
         SourceRequest::Application { .. } => Err("application capture is not supported with LE Audio".into()),
+        SourceRequest::AsioBridge => Err("ASIO Bridge is not supported with LE Audio".into()),
     }
 }
 

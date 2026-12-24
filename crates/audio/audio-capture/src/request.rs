@@ -26,6 +26,7 @@ pub enum SourceRequest {
     TestTone,
     Received,
     PcLink,
+    AsioBridge,
 }
 
 impl SourceRequest {
@@ -59,6 +60,7 @@ impl SourceRequest {
             SourceRequest::TestTone => ("tone", String::new()),
             SourceRequest::Received => ("bluetooth", String::new()),
             SourceRequest::PcLink => ("pc_link", String::new()),
+            SourceRequest::AsioBridge => ("asio_bridge", String::new()),
         };
         SourceInfo { kind, name, waiting: false }
     }
@@ -75,6 +77,7 @@ impl std::fmt::Display for SourceRequest {
             SourceRequest::TestTone => f.write_str("test tone"),
             SourceRequest::Received => f.write_str("Bluetooth receive"),
             SourceRequest::PcLink => f.write_str("PC audio link"),
+            SourceRequest::AsioBridge => f.write_str("ASIO Bridge"),
         }
     }
 }

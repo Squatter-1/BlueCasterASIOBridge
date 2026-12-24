@@ -51,7 +51,7 @@ impl WireSource {
             }
             SourceRequest::InputDevice { id, name } => WireSource::InputDevice { id: id.clone(), name: name.clone() },
             SourceRequest::TestTone => WireSource::TestTone,
-            SourceRequest::Application { .. } | SourceRequest::Received | SourceRequest::PcLink => return None,
+            SourceRequest::Application { .. } | SourceRequest::Received | SourceRequest::PcLink | SourceRequest::AsioBridge => return None,
         })
     }
 
