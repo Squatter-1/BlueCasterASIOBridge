@@ -35,6 +35,7 @@ members = [
     "crates/codecs/codec",
     "crates/codecs/le-game-codec",
     "crates/audio/audio-capture",
+    "crates/audio/asio-bridge-dll",
     "crates/audio/audio-render",
     "crates/audio/audio-devices",
     "crates/profiles/le-audio",

@@ -316,6 +316,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "asio-bridge-dll"
+version = "3.2.0-beta.1.alpha.1"
+dependencies = [
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "async-broadcast"
 version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
